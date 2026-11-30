@@ -43,7 +43,6 @@ page = st.sidebar.radio(
         "Home",
         "Learn Methods",
         "Equation Solver",
-        "Compare Methods",
         "Practice Quiz"
     ]
 )
