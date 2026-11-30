@@ -1,7 +1,6 @@
+
 import streamlit as st
-import numpy as np
 import sympy as sp
-import matplotlib.pyplot as plt
 
 from methods.bisection import bisection_method
 from methods.newton_raphson import newton_raphson_method
@@ -192,13 +191,16 @@ elif page == "Equation Solver":
     )
 
     # Equation input
+
     equation = st.text_input(
         "Enter f(x) (not including '= 0')",
         value="x**3 - x - 2",
-        help="Use ** for powers. Example: x**2 - 4"
+        help="Use ** for powers and * for multiplication. "
+             "Example: x**2 - 4"
     )
 
     # Method selection
+
     method = st.selectbox(
         "Choose a solving method",
         [
@@ -209,6 +211,7 @@ elif page == "Equation Solver":
     )
 
     # Tolerance input
+
     tolerance = st.number_input(
         "Tolerance",
         min_value=0.0000001,
@@ -217,6 +220,7 @@ elif page == "Equation Solver":
     )
 
     # Maximum iterations
+
     max_iterations = st.number_input(
         "Maximum iterations",
         min_value=1,
@@ -234,12 +238,14 @@ elif page == "Equation Solver":
         col1, col2 = st.columns(2)
 
         with col1:
+
             a = st.number_input(
                 "Lower bound (a)",
                 value=1.0
             )
 
         with col2:
+
             b = st.number_input(
                 "Upper bound (b)",
                 value=2.0
@@ -262,19 +268,24 @@ elif page == "Equation Solver":
         try:
 
             # Validate equation
+
             x_symbol = sp.symbols("x")
 
             expr = sp.sympify(equation)
 
             # Check that expression contains only x
+
             invalid_symbols = expr.free_symbols - {x_symbol}
 
             if invalid_symbols:
+
                 st.error(
                     "Please use only the variable x "
                     "in your equation."
                 )
+
                 st.stop()
+
 
             # --------------------------------------
             # RUN SELECTED METHOD
@@ -323,74 +334,6 @@ elif page == "Equation Solver":
 
 
             # --------------------------------------
-            # PLOT EQUATION
-            # --------------------------------------
-
-            st.subheader("📈 Function Visualization")
-
-            f_plot = sp.lambdify(
-                x_symbol,
-                expr,
-                "numpy"
-            )
-
-            # Plot range around root
-            x_values = np.linspace(
-                root - 5,
-                root + 5,
-                400
-            )
-
-            y_values = f_plot(x_values)
-
-            fig, ax = plt.subplots(figsize=(10, 5))
-
-            ax.plot(
-                x_values,
-                y_values,
-                label="f(x)"
-            )
-
-            # X-axis
-            ax.axhline(
-                y=0,
-                color="black",
-                linewidth=1
-            )
-
-            # Root marker
-            ax.scatter(
-                root,
-                0,
-                color="red",
-                s=80,
-                zorder=5,
-                label=f"Root = {root:.5f}"
-            )
-
-            # Vertical root line
-            ax.axvline(
-                root,
-                linestyle="--",
-                alpha=0.7
-            )
-
-            ax.set_xlabel("x")
-            ax.set_ylabel("f(x)")
-
-            ax.set_title(
-                f"Graph of f(x) = {equation}"
-            )
-
-            ax.grid(True)
-            ax.legend()
-
-            st.pyplot(fig)
-
-            plt.close(fig)
-
-
-            # --------------------------------------
             # ITERATION TABLE
             # --------------------------------------
 
@@ -421,7 +364,6 @@ elif page == "Equation Solver":
 # COMPARE METHODS PAGE
 # --------------------------------------------------
 
-
 elif page == "Compare Methods":
 
     st.header("📊 Compare Numerical Methods")
@@ -432,9 +374,23 @@ elif page == "Compare Methods":
         key="compare_equation"
     )
 
-    a = st.number_input("Lower bound", value=1.0, key="compare_a")
-    b = st.number_input("Upper bound", value=2.0, key="compare_b")
-    x0 = st.number_input("Newton initial guess", value=1.5)
+    a = st.number_input(
+        "Lower bound",
+        value=1.0,
+        key="compare_a"
+    )
+
+    b = st.number_input(
+        "Upper bound",
+        value=2.0,
+        key="compare_b"
+    )
+
+    x0 = st.number_input(
+        "Newton initial guess",
+        value=1.5
+    )
+
     tolerance = st.number_input(
         "Tolerance",
         value=0.001,
@@ -448,6 +404,7 @@ elif page == "Compare Methods":
             results = []
 
             # Bisection
+
             root1, table1, _ = bisection_method(
                 equation, a, b, tolerance, 100
             )
@@ -459,17 +416,19 @@ elif page == "Compare Methods":
             })
 
             # Newton-Raphson
+
             root2, table2, _ = newton_raphson_method(
                 equation, x0, tolerance, 100
             )
 
             results.append({
                 "Method": "Newton-Raphson",
-                " Root": root2,
+                "Root": root2,
                 "Iterations": len(table2)
             })
 
             # Regula Falsi
+
             root3, table3, _ = regula_falsi_method(
                 equation, a, b, tolerance, 100
             )
@@ -485,7 +444,11 @@ elif page == "Compare Methods":
             comparison = pd.DataFrame(results)
 
             st.subheader("Comparison Results")
-            st.dataframe(comparison, use_container_width=True)
+
+            st.dataframe(
+                comparison,
+                use_container_width=True
+            )
 
             st.bar_chart(
                 comparison.set_index("Method")["Iterations"]
@@ -496,17 +459,16 @@ elif page == "Compare Methods":
             st.error(f"Comparison failed: {e}")
 
 
-
 # --------------------------------------------------
 # PRACTICE QUIZ PAGE
 # --------------------------------------------------
-
 
 elif page == "Practice Quiz":
 
     st.header("📝 Practice Quiz")
 
     questions = [
+
         {
             "question": "Which method repeatedly halves the interval?",
             "options": [
@@ -516,6 +478,7 @@ elif page == "Practice Quiz":
             ],
             "answer": "Bisection"
         },
+
         {
             "question": "Which method uses the derivative?",
             "options": [
@@ -525,6 +488,7 @@ elif page == "Practice Quiz":
             ],
             "answer": "Newton-Raphson"
         },
+
         {
             "question": "Which method uses a straight-line estimate between endpoints?",
             "options": [
@@ -534,6 +498,7 @@ elif page == "Practice Quiz":
             ],
             "answer": "Regula Falsi"
         }
+
     ]
 
     score = 0
@@ -561,6 +526,7 @@ elif page == "Practice Quiz":
         for i, q in enumerate(questions):
 
             if answers[i] == q["answer"]:
+
                 score += 1
 
         st.success(
@@ -568,66 +534,18 @@ elif page == "Practice Quiz":
         )
 
         if score == len(questions):
+
             st.balloons()
+
             st.write("Excellent! All answers are correct.")
 
         else:
+
             st.write("Review the methods and try again.")
 
 
 # --------------------------------------------------
-# AI TUTOR PAGE
+# AI TUTOR PAGE (CURRENTLY DISABLED)
 # --------------------------------------------------
 
-
-# elif page == "AI Tutor":
-
-#     st.header("🤖 MathMate AI Tutor")
-
-#     st.caption(
-#         "Ask questions about Bisection, Newton-Raphson, "
-#         "and Regula Falsi."
-#     )
-
-#     if "chat_history" not in st.session_state:
-#         st.session_state.chat_history = []
-
-#     # Display previous messages
-#     for message in st.session_state.chat_history:
-
-#         with st.chat_message(message["role"]):
-#             st.markdown(message["content"])
-
-#     question = st.chat_input(
-#         "Ask a numerical methods question..."
-#     )
-
-#     if question:
-
-#         # Show user question
-#         st.session_state.chat_history.append({
-#             "role": "user",
-#             "content": question
-#         })
-
-#         with st.chat_message("user"):
-#             st.markdown(question)
-
-#         with st.chat_message("assistant"):
-
-#             with st.spinner("MathMate is thinking..."):
-
-#                 answer = ask_math_tutor(question)
-
-#             st.markdown(answer)
-
-#         # Save AI response
-#         st.session_state.chat_history.append({
-#             "role": "assistant",
-#             "content": answer
-#         })
-
-    # if st.button("Clear Chat"):
-
-    #     st.session_state.chat_history = []
-    #     st.rerun()
+# AI Tutor functionality is currently disabled.
